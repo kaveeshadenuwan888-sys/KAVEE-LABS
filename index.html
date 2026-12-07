@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d16">
+  <meta name="description" content="Official Android app downloads from KAVEE LABS.">
+  <title>KAVEE LABS — App Downloads</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="apps.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="KAVEE LABS home">
+      <span class="brand-mark">K</span>
+      <span>KAVEE <b>LABS</b><small>OFFICIAL DOWNLOADS</small></span>
+    </a>
+    <a class="header-link" href="#apps">Explore apps <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow"><span class="status-dot"></span> INDEPENDENT APP DEVELOPMENT</div>
+      <h1>Useful apps.<br><span>Built with purpose.</span></h1>
+      <p class="hero-copy">Discover Android applications made by KAVEE LABS. Get the latest releases directly from the official source.</p>
+      <a class="primary-button" href="#apps">Explore applications <span aria-hidden="true">↓</span></a>
+      <div class="hero-note"><span class="shield">◇</span> Official releases · Version information · Direct downloads</div>
+    </section>
+
+    <section class="apps-section" id="apps">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">THE COLLECTION</div>
+          <h2>Our applications</h2>
+        </div>
+        <span class="app-count" id="app-count">0 APPS</span>
+      </div>
+      <label class="search-box">
+        <span aria-hidden="true">⌕</span>
+        <input id="app-search" type="search" placeholder="Search applications..." autocomplete="off">
+      </label>
+      <div class="app-grid" id="app-grid" aria-live="polite"></div>
+      <p class="empty-state" id="empty-state" hidden>No applications match your search.</p>
+    </section>
+
+    <section class="notice">
+      <div class="notice-icon">i</div>
+      <div>
+        <h3>Installing an APK</h3>
+        <p>Android may ask you to allow installation from your browser. Only install APK files you trust. Check the app name and version before installing.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="footer-brand" href="./">KAVEE LABS</a>
+    <span>Built with care.</span>
+    <a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    <small>© <span id="year"></span> KAVEE LABS</small>
+  </footer>
+</body>
+</html>
