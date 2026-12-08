@@ -32,8 +32,7 @@ loginForm.addEventListener("submit", async (event) => {
       throw new Error("You are not authorized as an admin.");
     }
 
-    message.style.color = "#55dd99";
-    message.textContent = "Admin login successful!";
+    window.location.href = "dashboard.html";
 
   } catch (error) {
     message.style.color = "#ff7777";
