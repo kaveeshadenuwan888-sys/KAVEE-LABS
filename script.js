@@ -98,11 +98,27 @@ function createCard(item) {
 
   const top = createElement("div", "app-top");
 
-  const icon = createElement(
-    "div",
-    "app-icon",
-    item.icon || "◇"
-  );
+  const icon = createElement("div", "app-icon");
+
+const iconValue = item.icon || "◇";
+
+const isImageIcon =
+  iconValue.startsWith("https://") ||
+  iconValue.startsWith("assets/");
+
+if (isImageIcon) {
+  const image = document.createElement("img");
+  image.src = iconValue;
+  image.alt = `${item.name || "App"} icon`;
+
+  image.onerror = () => {
+    icon.textContent = "◇";
+  };
+
+  icon.append(image);
+} else {
+  icon.textContent = iconValue;
+}
 
   const heading = createElement("div", "app-heading");
 
