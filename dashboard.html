@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KAVEE LABS | Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 25px;
+      background: #080d18;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #263650;
+      padding-bottom: 18px;
+    }
+
+    button {
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 8px;
+      background: #3985ff;
+      color: white;
+      cursor: pointer;
+    }
+
+    .panel {
+      margin-top: 25px;
+      padding: 22px;
+      background: #111b2d;
+      border: 1px solid #263650;
+      border-radius: 14px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tabs button {
+      background: #263650;
+    }
+
+    .tabs button.active {
+      background: #3985ff;
+    }
+
+    #items {
+      margin-top: 20px;
+    }
+
+    .item {
+      padding: 15px;
+      margin-top: 12px;
+      background: #080d18;
+      border: 1px solid #263650;
+      border-radius: 9px;
+    }
+
+    @media (max-width: 500px) {
+      body { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h2>KAVEE LABS</h2>
+      <p>Admin Dashboard</p>
+    </div>
+    <button id="logoutBtn">Logout</button>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h3>Manage Catalog</h3>
+
+      <div class="tabs">
+        <button class="active" data-type="app">Apps</button>
+        <button data-type="website">Websites</button>
+        <button data-type="project">Projects</button>
+      </div>
+
+      <div id="items">
+        <p>Loading items...</p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>
