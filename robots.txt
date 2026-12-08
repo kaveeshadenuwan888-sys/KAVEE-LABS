@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kaveeshadenuwan888-sys.github.io/KAVEE-LABS/sitemap.xml
