@@ -4,141 +4,188 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090d16">
-  <meta name="description" content="Explore applications, websites and creative technology projects developed by KAVEE LABS.">
-  <title>KAVEE LABS — Digital Creations</title>
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="Discover applications, websites and technology projects created by KAVEE LABS.">
+  <title>KAVEE LABS — Technology & Development</title>
 
   <link rel="icon" href="assets/logo.png" type="image/png">
   <link rel="stylesheet" href="styles.css">
-
   <script type="module" src="script.js"></script>
 </head>
 
 <body>
   <div class="ambient ambient-one"></div>
   <div class="ambient ambient-two"></div>
+  <div class="background-grid"></div>
 
   <header class="site-header">
     <a class="brand" href="./" aria-label="KAVEE LABS home">
-      <img
-        class="brand-mark"
-        src="assets/logo.png"
-        alt="KAVEE LABS Logo"
-      />
-      <span>
-        KAVEE <b>LABS</b>
+      <img class="brand-mark" src="assets/logo.png" alt="">
+      <span class="brand-copy">
+        <span class="brand-name">KAVEE <b>LABS</b></span>
         <small>DIGITAL DEVELOPMENT STUDIO</small>
       </span>
     </a>
 
-    <a class="header-link" href="#collection">
-      Explore <span aria-hidden="true">↗</span>
-    </a>
+    <nav class="header-nav" aria-label="Main navigation">
+      <a href="#collection">Our creations</a>
+      <a href="#about">About</a>
+      <a class="nav-cta" href="https://github.com/kaveeshadenuwan888-sys"
+         target="_blank" rel="noopener noreferrer">
+        GitHub <span>↗</span>
+      </a>
+    </nav>
   </header>
 
   <main>
     <section class="hero">
-      <div class="eyebrow">
-        <span class="status-dot"></span>
-        TECHNOLOGY · CREATIVITY · INNOVATION
-      </div>
-
-      <h1>
-        Ideas into reality.<br>
-        <span>Built with purpose.</span>
-      </h1>
-
-      <p class="hero-copy">
-        Discover digital creations by KAVEE LABS.
-        From Android applications and websites to innovative
-        technology projects — explore what we create.
-      </p>
-
-      <a class="primary-button" href="#collection">
-        Explore our work <span aria-hidden="true">↓</span>
-      </a>
-
-      <div class="hero-note">
-        <span class="shield">◇</span>
-        Applications · Websites · Technology Projects
-      </div>
-    </section>
-
-    <section class="apps-section" id="collection">
-      <div class="section-heading">
-        <div>
-          <div class="eyebrow">EXPLORE OUR WORK</div>
-          <h2 id="collection-title">Our creations</h2>
+      <div class="hero-content">
+        <div class="eyebrow">
+          <span class="status-dot"></span>
+          TECHNOLOGY · DESIGN · DEVELOPMENT
         </div>
 
-        <span class="app-count" id="app-count">0 ITEMS</span>
+        <h1>
+          Technology.<br>
+          <span>Designed to make an impact.</span>
+        </h1>
+
+        <p class="hero-copy">
+          Welcome to KAVEE LABS — a creative technology studio
+          building digital experiences through applications,
+          websites and innovative projects.
+        </p>
+
+        <div class="hero-actions">
+          <a class="primary-button" href="#collection">
+            Discover our creations <span>↗</span>
+          </a>
+          <a class="secondary-button"
+             href="https://github.com/kaveeshadenuwan888-sys"
+             target="_blank" rel="noopener noreferrer">
+            Explore GitHub
+          </a>
+        </div>
+
+        <div class="hero-note">
+          <span class="note-line"></span>
+          IDEAS · ENGINEERING · INNOVATION
+        </div>
       </div>
 
-      <nav class="collection-tabs" aria-label="Collection categories">
-        <button
-          class="collection-tab active"
-          data-type="app"
-          type="button"
-        >
-          Apps
-        </button>
-
-        <button
-          class="collection-tab"
-          data-type="website"
-          type="button"
-        >
-          Websites
-        </button>
-
-        <button
-          class="collection-tab"
-          data-type="project"
-          type="button"
-        >
-          Projects
-        </button>
-      </nav>
-
-      <label class="search-box">
-        <span aria-hidden="true">⌕</span>
-        <input
-          id="app-search"
-          type="search"
-          placeholder="Search creations..."
-          autocomplete="off"
-        >
-      </label>
-
-      <div class="app-grid" id="app-grid" aria-live="polite"></div>
-
-      <p class="empty-state" id="empty-state" hidden>
-        No items found in this collection.
-      </p>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="visual-orbit orbit-one"></div>
+        <div class="visual-orbit orbit-two"></div>
+        <div class="visual-core">
+          <img src="assets/logo.png" alt="">
+        </div>
+        <div class="visual-label label-top">KAVEE LABS</div>
+        <div class="visual-label label-bottom">CREATIVE TECHNOLOGY</div>
+        <span class="visual-cross cross-one">+</span>
+        <span class="visual-cross cross-two">+</span>
+      </div>
     </section>
 
-    <section class="notice">
-      <div class="notice-icon">i</div>
-      <div>
-        <h3>Explore. Discover. Create.</h3>
-        <p>
-          Welcome to KAVEE LABS. Explore our digital creations,
-          discover our latest projects and access official releases
-          through the links provided.
+    <section class="collection-section" id="collection">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">THE KAVEE LABS COLLECTION</div>
+          <h2>Explore our work<span>.</span></h2>
+          <p class="section-description">
+            A collection of ideas, experiments and digital creations.
+          </p>
+        </div>
+
+        <div class="collection-count" id="app-count" aria-live="polite">
+          LOADING...
+        </div>
+      </div>
+
+      <div class="collection-controls">
+        <nav class="collection-tabs" aria-label="Creation categories">
+          <button class="collection-tab active" data-type="app" type="button">
+            <span class="tab-symbol">▣</span> Apps
+          </button>
+          <button class="collection-tab" data-type="website" type="button">
+            <span class="tab-symbol">⌘</span> Websites
+          </button>
+          <button class="collection-tab" data-type="project" type="button">
+            <span class="tab-symbol">◇</span> Projects
+          </button>
+        </nav>
+
+        <label class="search-box">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input
+            id="app-search"
+            type="search"
+            placeholder="Search creations..."
+            autocomplete="off"
+          >
+          <span class="search-shortcut">SEARCH</span>
+        </label>
+      </div>
+
+      <div class="app-grid" id="app-grid" aria-live="polite">
+        <div class="loading-state">Loading creations...</div>
+      </div>
+
+      <div class="empty-state" id="empty-state" hidden>
+        <div class="empty-symbol">◇</div>
+        <h3 id="empty-title">Nothing here yet.</h3>
+        <p id="empty-description">
+          New creations will appear here when they are published.
         </p>
       </div>
+    </section>
+
+    <section class="about-section" id="about">
+      <div class="about-mark">K<span>.</span>L</div>
+
+      <div class="about-content">
+        <div class="eyebrow">ABOUT THE STUDIO</div>
+        <h2>Built on curiosity.<br><span>Driven by innovation.</span></h2>
+        <p>
+          KAVEE LABS is a personal technology and development studio
+          focused on exploring ideas and creating useful digital
+          experiences. From software to experimental technology,
+          every project is an opportunity to learn, build and improve.
+        </p>
+      </div>
+
+      <div class="about-side">
+        <div class="about-item">
+          <span>01</span>
+          <b>Applications</b>
+          <small>Software experiences</small>
+        </div>
+        <div class="about-item">
+          <span>02</span>
+          <b>Websites</b>
+          <small>Digital experiences</small>
+        </div>
+        <div class="about-item">
+          <span>03</span>
+          <b>Technology</b>
+          <small>Ideas and experiments</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing-section">
+      <div class="closing-line"></div>
+      <p>Every great creation begins with an idea.</p>
+      <span>KEEP EXPLORING. KEEP CREATING.</span>
     </section>
   </main>
 
   <footer class="site-footer">
-    <a class="footer-brand" href="./">KAVEE LABS</a>
-    <span>Ideas into reality.</span>
+    <a class="footer-brand" href="./">KAVEE <b>LABS</b></a>
+    <span class="footer-tagline">Technology. Designed to make an impact.</span>
 
-    <a
-      href="https://github.com/kaveeshadenuwan888-sys"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
+    <a class="footer-link"
+       href="https://github.com/kaveeshadenuwan888-sys"
+       target="_blank" rel="noopener noreferrer">
       GitHub ↗
     </a>
 

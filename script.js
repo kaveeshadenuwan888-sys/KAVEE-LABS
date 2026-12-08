@@ -1,128 +1,329 @@
 
-"use strict";
+import { db } from "./firebase.js";
 
-/* KAVEE LABS — Optimized App Renderer */
+import {
+  collection,
+  onSnapshot
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const grid = document.getElementById("app-grid");
-const search = document.getElementById("app-search");
 const count = document.getElementById("app-count");
-const empty = document.getElementById("empty-state");
+const searchInput = document.getElementById("app-search");
+const emptyState = document.getElementById("empty-state");
+const emptyTitle = document.getElementById("empty-title");
+const emptyDescription = document.getElementById("empty-description");
+const tabs = document.querySelectorAll(".collection-tab");
+
 const year = document.getElementById("year");
 
-/* Check required website elements */
-if (grid && search && count && empty) {
+let allItems = [];
+let currentType = "app";
+let isLoading = true;
 
-  /* Escape HTML safely */
-  function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    }[char]));
-  }
+const categoryNames = {
+  app: "Application",
+  website: "Website",
+  project: "Technology Project"
+};
 
-  /* Load app data once */
-  const apps = Array.isArray(window.KAVEE_APPS)
-    ? window.KAVEE_APPS
-    : [];
+const actionNames = {
+  app: "Download APK",
+  website: "Visit Website",
+  project: "View Project"
+};
 
-  /* Prepare searchable text once */
-  const preparedApps = apps.map(app => ({
-    ...app,
-    searchText: [
-      app.name,
-      app.category,
-      app.description,
-      app.version
-    ].join(" ").toLowerCase()
-  }));
-
-  let lastHTML = "";
-  let lastTerm = null;
-
-  /* Render application cards */
-  function renderApps() {
-    const term = search.value.trim().toLowerCase();
-
-    if (term === lastTerm) return;
-    lastTerm = term;
-
-    const filtered = term
-      ? preparedApps.filter(app => app.searchText.includes(term))
-      : preparedApps;
-
-    count.textContent =
-      `${filtered.length} ${filtered.length === 1 ? "APP" : "APPS"}`;
-
-    empty.hidden = filtered.length !== 0;
-
-    const html = filtered.map(app => {
-      const ready = Boolean(app.downloadUrl);
-
-      const button = ready
-        ? `<a class="download-button"
-             href="${escapeHTML(app.downloadUrl)}"
-             target="_blank"
-             rel="noopener noreferrer">
-             Download APK <span aria-hidden="true">↓</span>
-           </a>`
-        : `<span class="download-button disabled"
-             aria-disabled="true">Coming soon</span>`;
-
-      return `
-        <article class="app-card">
-          <div class="app-top">
-            <div class="app-icon" aria-hidden="true">
-              ${escapeHTML(app.icon || "A")}
-            </div>
-
-            <div>
-              <h3 class="app-title">${escapeHTML(app.name)}</h3>
-              <div class="app-category">
-                ${escapeHTML(app.category || "Android app")}
-              </div>
-            </div>
-          </div>
-
-          <p class="app-description">
-            ${escapeHTML(app.description)}
-          </p>
-
-          <div class="app-meta">
-            <span class="meta-chip">
-              Version: ${escapeHTML(app.version || "—")}
-            </span>
-            <span class="meta-chip">
-              ${escapeHTML(app.size || "Size varies")}
-            </span>
-          </div>
-
-          <div class="card-bottom">
-            <span class="release-status">
-              ${ready ? "● AVAILABLE" : "● " + escapeHTML(app.status || "COMING SOON")}
-            </span>
-            ${button}
-          </div>
-        </article>
-      `;
-    }).join("");
-
-    /* Avoid unnecessary DOM replacement */
-    if (html !== lastHTML) {
-      grid.innerHTML = html;
-      lastHTML = html;
-    }
-  }
-
-  /* Search listener */
-  search.addEventListener("input", renderApps);
-
-  /* Initial page setup */
-  if (year) {
-    year.textContent = new Date().getFullYear();
-  }
-
-  renderApps();
+if (year) {
+  year.textContent = new Date().getFullYear();
 }
+
+/* Safely create an HTML element */
+
+function createElement(tag, className, text) {
+  const element = document.createElement(tag);
+
+  if (className) {
+    element.className = className;
+  }
+
+  if (text !== undefined && text !== null) {
+    element.textContent = String(text);
+  }
+
+  return element;
+}
+
+/* Only allow normal web links */
+
+function safeUrl(value) {
+  if (typeof value !== "string" || !value.trim()) {
+    return "";
+  }
+
+  try {
+    const url = new URL(value.trim());
+
+    if (url.protocol === "https:" || url.protocol === "http:") {
+      return url.href;
+    }
+
+    return "";
+  } catch {
+    return "";
+  }
+}
+
+/* Choose the correct destination for each category */
+
+function getItemUrl(item) {
+  if (item.type === "app") {
+    return safeUrl(item.downloadUrl || item.url);
+  }
+
+  return safeUrl(item.url);
+}
+
+/* Update item count */
+
+function updateCount(amount) {
+  const label = amount === 1 ? "CREATION" : "CREATIONS";
+
+  count.textContent =
+    `${String(amount).padStart(2, "0")} ${label}`;
+}
+
+/* Create a creation card */
+
+function createCard(item) {
+  const card = createElement("article", "app-card");
+
+  const top = createElement("div", "app-top");
+
+  const icon = createElement(
+    "div",
+    "app-icon",
+    item.icon || "◇"
+  );
+
+  const heading = createElement("div", "app-heading");
+
+  const title = createElement(
+    "h3",
+    "app-title",
+    item.name || "Untitled creation"
+  );
+
+  const category = createElement(
+    "div",
+    "app-category",
+    item.category || categoryNames[item.type] || "Creation"
+  );
+
+  heading.append(title, category);
+  top.append(icon, heading);
+
+  const description = createElement(
+    "p",
+    "app-description",
+    item.description || "Explore this creation by KAVEE LABS."
+  );
+
+  const meta = createElement("div", "app-meta");
+
+  if (item.version) {
+    meta.append(
+      createElement("span", "meta-chip", `Version ${item.version}`)
+    );
+  }
+
+  if (item.size) {
+    meta.append(
+      createElement("span", "meta-chip", item.size)
+    );
+  }
+
+  const bottom = createElement("div", "card-bottom");
+
+  const statusText = item.status || "Available";
+  const normalizedStatus = statusText.toLowerCase();
+
+  let statusClass = "release-status";
+
+  if (
+    normalizedStatus.includes("development") ||
+    normalizedStatus.includes("coming")
+  ) {
+    statusClass += " status-development";
+  } else if (
+    normalizedStatus.includes("unavailable") ||
+    normalizedStatus.includes("discontinued")
+  ) {
+    statusClass += " status-unavailable";
+  }
+
+  const status = createElement(
+    "span",
+    statusClass,
+    statusText
+  );
+
+  const button = createElement(
+    "a",
+    "download-button",
+    actionNames[item.type] || "Explore"
+  );
+
+  const destination = getItemUrl(item);
+
+  if (destination) {
+    button.href = destination;
+    button.target = "_blank";
+    button.rel = "noopener noreferrer";
+    button.setAttribute(
+      "aria-label",
+      `${actionNames[item.type] || "Explore"}: ${item.name || "creation"}`
+    );
+  } else {
+    button.classList.add("disabled");
+    button.setAttribute("aria-disabled", "true");
+    button.removeAttribute("href");
+    button.textContent = "Coming Soon";
+  }
+
+  bottom.append(status, button);
+
+  card.append(top, description, meta, bottom);
+
+  return card;
+}
+
+/* Render the selected category */
+
+function renderItems() {
+  grid.replaceChildren();
+
+  const searchTerm = searchInput.value
+    .trim()
+    .toLowerCase();
+
+  const filteredItems = allItems.filter((item) => {
+    const matchesType = item.type === currentType;
+
+    const searchableText = [
+      item.name,
+      item.description,
+      item.category,
+      item.version,
+      item.status
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
+    const matchesSearch = searchableText.includes(searchTerm);
+
+    return matchesType && matchesSearch;
+  });
+
+  updateCount(filteredItems.length);
+
+  if (isLoading) {
+    emptyState.hidden = true;
+
+    grid.append(
+      createElement("div", "loading-state", "Loading creations...")
+    );
+
+    return;
+  }
+
+  if (filteredItems.length === 0) {
+    emptyState.hidden = false;
+
+    if (searchTerm) {
+      emptyTitle.textContent = "No matching creations.";
+      emptyDescription.textContent =
+        "Try another search term to find what you are looking for.";
+    } else {
+      emptyTitle.textContent = "Nothing here yet.";
+      emptyDescription.textContent =
+        `New ${currentType === "app" ? "applications" :
+          currentType === "website" ? "websites" : "projects"} will appear here when published.`;
+    }
+
+    return;
+  }
+
+  emptyState.hidden = true;
+
+  filteredItems.forEach((item) => {
+    grid.append(createCard(item));
+  });
+}
+
+/* Category tab controls */
+
+tabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    currentType = tab.dataset.type;
+
+    tabs.forEach((button) => {
+      const isActive = button === tab;
+
+      button.classList.toggle("active", isActive);
+      button.setAttribute("aria-pressed", String(isActive));
+    });
+
+    searchInput.value = "";
+    renderItems();
+  });
+
+  tab.setAttribute(
+    "aria-pressed",
+    String(tab.dataset.type === currentType)
+  );
+});
+
+/* Search */
+
+searchInput.addEventListener("input", renderItems);
+
+/* Live Firestore updates */
+
+const catalogRef = collection(db, "catalog");
+
+onSnapshot(
+  catalogRef,
+  (snapshot) => {
+    allItems = snapshot.docs.map((document) => ({
+      id: document.id,
+      ...document.data()
+    }));
+
+    // Show newer creations first when timestamps are available.
+    allItems.sort((a, b) => {
+      const dateA = a.createdAt?.toMillis?.() || 0;
+      const dateB = b.createdAt?.toMillis?.() || 0;
+
+      return dateB - dateA;
+    });
+
+    isLoading = false;
+    renderItems();
+  },
+  (error) => {
+    console.error("Firestore catalog error:", error);
+
+    isLoading = false;
+    updateCount(0);
+    emptyState.hidden = true;
+    grid.replaceChildren();
+
+    grid.append(
+      createElement(
+        "div",
+        "error-state",
+        "Unable to load creations right now. Please try again later."
+      )
+    );
+  }
+);
