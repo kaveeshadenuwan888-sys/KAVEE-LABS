@@ -82,13 +82,71 @@ function getItemUrl(item) {
   return safeUrl(item.url);
 }
 
+/* Validate supported image values */
+
+function getImageSource(value) {
+  if (typeof value !== "string" || !value.trim()) {
+    return "";
+  }
+
+  const source = value.trim();
+
+  // Images saved directly in Firestore
+  if (/^data:image\/(png|jpeg|webp);base64,/i.test(source)) {
+    return source;
+  }
+
+  // HTTPS image URLs
+  const webUrl = safeUrl(source);
+
+  if (webUrl) {
+    return webUrl;
+  }
+
+  // Relative image paths inside the website
+  if (/^assets\/[a-zA-Z0-9_./-]+$/.test(source)) {
+    return source;
+  }
+
+  return "";
+}
+
 /* Update item count */
 
 function updateCount(amount) {
   const label = amount === 1 ? "CREATION" : "CREATIONS";
 
-  count.textContent =
-    `${String(amount).padStart(2, "0")} ${label}`;
+  if (count) {
+    count.textContent =
+      `${String(amount).padStart(2, "0")} ${label}`;
+  }
+}
+
+/* Create the app icon */
+
+function createIcon(item) {
+  const icon = createElement("div", "app-icon");
+  const imageSource = getImageSource(item.icon);
+
+  if (imageSource) {
+    const image = document.createElement("img");
+
+    image.src = imageSource;
+    image.alt = `${item.name || "Creation"} icon`;
+    image.loading = "lazy";
+    image.decoding = "async";
+
+    image.onerror = () => {
+      image.remove();
+      icon.textContent = "◇";
+    };
+
+    icon.append(image);
+  } else {
+    icon.textContent = item.icon || "◇";
+  }
+
+  return icon;
 }
 
 /* Create a creation card */
@@ -98,27 +156,7 @@ function createCard(item) {
 
   const top = createElement("div", "app-top");
 
-  const icon = createElement("div", "app-icon");
-
-const iconValue = item.icon || "◇";
-
-const isImageIcon =
-  iconValue.startsWith("https://") ||
-  iconValue.startsWith("assets/");
-
-if (isImageIcon) {
-  const image = document.createElement("img");
-  image.src = iconValue;
-  image.alt = `${item.name || "App"} icon`;
-
-  image.onerror = () => {
-    icon.textContent = "◇";
-  };
-
-  icon.append(image);
-} else {
-  icon.textContent = iconValue;
-}
+  const icon = createIcon(item);
 
   const heading = createElement("div", "app-heading");
 
@@ -194,6 +232,7 @@ if (isImageIcon) {
     button.href = destination;
     button.target = "_blank";
     button.rel = "noopener noreferrer";
+
     button.setAttribute(
       "aria-label",
       `${actionNames[item.type] || "Explore"}: ${item.name || "creation"}`
@@ -215,6 +254,8 @@ if (isImageIcon) {
 /* Render the selected category */
 
 function renderItems() {
+  if (!grid || !searchInput || !emptyState) return;
+
   grid.replaceChildren();
 
   const searchTerm = searchInput.value
@@ -229,6 +270,7 @@ function renderItems() {
       item.description,
       item.category,
       item.version,
+      item.size,
       item.status
     ]
       .filter(Boolean)
@@ -257,10 +299,12 @@ function renderItems() {
 
     if (searchTerm) {
       emptyTitle.textContent = "No matching creations.";
+
       emptyDescription.textContent =
         "Try another search term to find what you are looking for.";
     } else {
       emptyTitle.textContent = "Nothing here yet.";
+
       emptyDescription.textContent =
         `New ${currentType === "app" ? "applications" :
           currentType === "website" ? "websites" : "projects"} will appear here when published.`;
@@ -301,7 +345,9 @@ tabs.forEach((tab) => {
 
 /* Search */
 
-searchInput.addEventListener("input", renderItems);
+if (searchInput) {
+  searchInput.addEventListener("input", renderItems);
+}
 
 /* Live Firestore updates */
 
@@ -315,12 +361,16 @@ onSnapshot(
       ...document.data()
     }));
 
-    // Show newer creations first when timestamps are available.
+    // Newest creations first
     allItems.sort((a, b) => {
-      const dateA = a.createdAt?.toMillis?.() || 0;
-      const dateB = b.createdAt?.toMillis?.() || 0;
+      const getTime = (value) => {
+        if (value?.toMillis) return value.toMillis();
 
-      return dateB - dateA;
+        const parsed = Date.parse(value || "");
+        return Number.isNaN(parsed) ? 0 : parsed;
+      };
+
+      return getTime(b.createdAt) - getTime(a.createdAt);
     });
 
     isLoading = false;
@@ -331,15 +381,21 @@ onSnapshot(
 
     isLoading = false;
     updateCount(0);
-    emptyState.hidden = true;
-    grid.replaceChildren();
 
-    grid.append(
-      createElement(
-        "div",
-        "error-state",
-        "Unable to load creations right now. Please try again later."
-      )
-    );
+    if (emptyState) {
+      emptyState.hidden = true;
+    }
+
+    if (grid) {
+      grid.replaceChildren();
+
+      grid.append(
+        createElement(
+          "div",
+          "error-state",
+          "Unable to load creations right now. Please try again later."
+        )
+      );
+    }
   }
 );
